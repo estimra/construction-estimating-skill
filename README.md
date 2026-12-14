@@ -87,6 +87,18 @@ exclusions listed.
 The tile price, the hours and the rates in this example are made-up inputs, not market data. The server only did the
 arithmetic and the checks.
 
+## How it was tested
+
+Three rounds, nine headless runs in Claude Code 2.1.337 (Sonnet model) against the production server on 2026-12-14,
+with three prompts: a contractor's tile job, a homeowner checking a roofer's estimate, and a short "turn this into a
+quote" request. The skill was rewritten after each of the first two rounds.
+
+In the last round the skill loaded as the first step in all three runs, the totals came from `compute_estimate`, the
+roofer's total was reproduced by the tool, and no quantity or price was added that the user had not given. What still
+went wrong: `check_estimate` did not pass in any run (the two server limits listed in the skill), one run described a
+tool limit without having tried the field, and two runs restated the pass rate as a count. The wording of the skill
+was tightened once more after that round; those last edits were not re-run.
+
 ## Limits
 
 - The tools hold no market prices. The skill will not tell you whether a price is high or low.
