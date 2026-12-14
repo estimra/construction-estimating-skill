@@ -76,10 +76,9 @@ Real calls on the production server, 2026-12-14. The input is in
 | `client_totals.gross_minor` | 165288 ($1,652.88) |
 | `range_minor` | 141648 to 200533 ($1,416.48 to $2,005.33) |
 
-`check_estimate` on the same input: 16 checks run, pass rate 0.875. One blocking issue, `C05_estimates_labelled` on
-the three lines with labour hours, and one warning, `C11_independent_check`. The same lines without the labour hours
-passed. The C05 block on labour lines is a limit of the public tool on that date, not a fault in the estimate; see
-"Known limits" in the skill.
+`check_estimate` on the same input: 16 checks run, `pass: true`, pass rate 0.938. The one warning left is
+`C11_independent_check`: nobody reviewed the estimate independently. Without the `exclusions` list the same input
+fails with `C08_exclusions`.
 
 `client_quote`: not withheld, totals net $1,637.39, tax $15.49, gross $1,652.88, valid until 2027-01-13, with the three
 exclusions listed.
@@ -91,13 +90,13 @@ arithmetic and the checks.
 
 Three rounds, eight headless runs in Claude Code 2.1.337 (Sonnet model) against the production server on 2026-12-14,
 with three prompts: a contractor's tile job, a homeowner checking a roofer's estimate, and a short "turn this into a
-quote" request. The skill was rewritten after each of the first two rounds.
+quote" request. The skill was rewritten after each round.
 
-In the last round the skill loaded as the first step in all three runs, the totals came from `compute_estimate`, the
-roofer's total was reproduced by the tool, and no quantity or price was added that the user had not given. What still
-went wrong: `check_estimate` did not pass in any run (the two server limits listed in the skill), one run described a
-tool limit without having tried the field, and two runs restated the pass rate as a count. The wording of the skill
-was tightened once more after that round; those last edits were not re-run.
+In the third round the skill loaded as the first step in all three runs, the totals came from `compute_estimate`, the
+roofer's total was reproduced by the tool, and no quantity or price was added that the user had not given. Those runs
+also found two gaps in the server input (no field for the source of labour hours, exclusions missing from the check
+schema), so the check could not pass. Both were fixed on the server the same day, and the worked example above was
+re-run after the fix. Results of the runs after the fix are in the commit history of this file.
 
 ## Limits
 

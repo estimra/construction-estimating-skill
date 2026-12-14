@@ -25,7 +25,7 @@ Input shared by `compute_estimate`, `check_estimate` and `client_quote`. Unknown
 | `type` | `firm` (default), `allowance`, `by_owner` (client supplies), `pass_through` (permit, rental, disposal fee), `subcontract`, `credit`. |
 | `material_unit_cost_minor` | Net material cost per unit in cents or grosze. Leave out when unknown. |
 | `labour_hours_per_unit` | Hours per unit, max 3 decimals. The user's figure. |
-| `labour_hours_source` | Where the hours come from ("contractor's own norm"). Always send it with hours; drop it only if the server refuses the field. |
+| `labour_hours_source` | Where the hours come from ("contractor's own norm", or "[ASSUMPTION] ..." for a guess). Send it with every line that has hours. |
 | `qty_source` | `{kind, ref}`. Kinds: `drawing`, `specification`, `boq`, `user_measurement`, `brief`, `photo`, `derived`. `ref` says where exactly ("Sheet A2, bath 1", "5 ft x 8 ft measured by the contractor", "40 sq ft net + 10% waste"). |
 | `price_source` | Either `{seller, url, date_read}` for a seller page you opened, or `{market_range_text}` for a price that is not a quoted seller price. |
 | `flags` | `ASSUMPTION`, `NO_PRICE`, `MARKET_ESTIMATE`, `CLIENT_SUPPLIED`, `ALLOWANCE`, `EDITED`, `PRICE_OVERRIDE`, `CONTRADICTION`, `OUT_OF_REQUEST`. |

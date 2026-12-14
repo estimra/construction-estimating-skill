@@ -15,7 +15,11 @@
       "unit": "sq ft",
       "qty": 40,
       "labour_hours_per_unit": 0.05,
-      "qty_source": { "kind": "user_measurement", "ref": "Room 5 ft x 8 ft, measured by the contractor" }
+      "qty_source": {
+        "kind": "user_measurement",
+        "ref": "Room 5 ft x 8 ft, measured by the contractor"
+      },
+      "labour_hours_source": "contractor's own norm"
     },
     {
       "item": "Porcelain floor tile 12x24, supply and install",
@@ -25,17 +29,31 @@
       "waste_pct": 10,
       "material_unit_cost_minor": 320,
       "labour_hours_per_unit": 0.3,
-      "qty_source": { "kind": "derived", "ref": "40 sq ft net + 10% waste" },
-      "price_source": { "market_range_text": "Contractor placeholder, not a quoted price" },
-      "flags": ["MARKET_ESTIMATE"]
+      "qty_source": {
+        "kind": "derived",
+        "ref": "40 sq ft net + 10% waste"
+      },
+      "price_source": {
+        "market_range_text": "Contractor placeholder, not a quoted price"
+      },
+      "flags": [
+        "MARKET_ESTIMATE"
+      ],
+      "labour_hours_source": "contractor's own norm"
     },
     {
       "item": "Thinset mortar, 50 lb bag",
       "unit": "ea",
       "qty": 1,
       "material_unit_cost_minor": 2800,
-      "qty_source": { "kind": "derived", "ref": "One 50 lb bag for 40 sq ft; coverage to confirm on the bag" },
-      "flags": ["ASSUMPTION", "NO_PRICE"]
+      "qty_source": {
+        "kind": "derived",
+        "ref": "One 50 lb bag for 40 sq ft; coverage to confirm on the bag"
+      },
+      "flags": [
+        "ASSUMPTION",
+        "NO_PRICE"
+      ]
     },
     {
       "item": "Grout and sealer",
@@ -43,8 +61,14 @@
       "qty": 1,
       "material_unit_cost_minor": 4500,
       "labour_hours_per_unit": 1.5,
-      "qty_source": { "kind": "brief", "ref": "One lot for the 40 sq ft floor" },
-      "flags": ["NO_PRICE"]
+      "qty_source": {
+        "kind": "brief",
+        "ref": "One lot for the 40 sq ft floor"
+      },
+      "flags": [
+        "NO_PRICE"
+      ],
+      "labour_hours_source": "contractor's own norm"
     }
   ],
   "exclusions": [

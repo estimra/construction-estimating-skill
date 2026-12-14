@@ -91,15 +91,14 @@ do not round, add, subtract or multiply them.
 
 Send the same input plus `exclusions`: a real JSON array of strings, for example
 `"exclusions": ["Subfloor repair", "Baseboards"]`, never one string that contains a list. Use the user's exclusions
-only. Always try the call with `exclusions` and with `labour_hours_source` on every line that has hours; fall back
-only after the server refuses them (see limits). Then for each blocking issue:
+only. Every line that has hours carries `labour_hours_source`. Then for each blocking issue:
 
 | Check | Meaning | What to do |
 |---|---|---|
 | `C01_qty_source` | a quantity has no usable source | give `qty_source`; do not use kind `assumption` (see limits) |
 | `C02_price_evidence` | a priced line has no evidence | add `price_source`, or `market_range_text` + `MARKET_ESTIMATE`, or `NO_PRICE` |
-| `C05_estimates_labelled` | labour hours have no recorded source | set `labour_hours_source`; see limits |
-| `C08_exclusions` | no exclusions | add `exclusions`; see limits |
+| `C05_estimates_labelled` | labour hours have no recorded source | set `labour_hours_source` on the line |
+| `C08_exclusions` | no exclusions | add `exclusions` (ask the user what the price does not cover) |
 | `C13_integrity` | bad ids or units | drop your own `id`s; on `:unit` call `list_units`, change the unit (containers are `ea`) and re-run |
 | `C10_totals_tie` | numbers could not be computed | check decimals and missing values |
 
@@ -118,7 +117,7 @@ terms leaked into client text (margin words, seller names, links): reword those 
 Show the quote as a table with the server's totals and validity date. The client total can differ from the internal
 gross by a few cents; show both as returned and say nothing about the size of the difference. The quote may carry
 its own range; if you show a range, say which tool it came from.
-If blocking issues other than the known limits remain, label the quote "draft, not ready to send".
+If any blocking issue remains, label the quote "draft, not ready to send".
 
 ### 8. Full AI estimate: `start_estimate` only when asked
 
@@ -146,21 +145,14 @@ site and pays there. Never show `access_token` in the chat. `get_estimate` reads
 
 ## Known limits of the free tools
 
-Checked on production 2026-12-14. These are fallbacks for an older server, not defaults: in every session send
-`labour_hours_source` and `exclusions` first, also for a short "turn this into a quote" request. Report a limit only
-if you saw the server's refusal in this session, and quote the error text. If you did not try a field, do not say
-the tool lacks it.
+Checked on production 2026-12-14. Report a limit only if you saw the server's error in this session, and quote it.
 
-- `labour_hours_source`: if the server answers "unknown field", it is an older server. Remove that field, keep the
-  hours, and report the `C05_estimates_labelled` block on labour lines as a tool limit: "labour hours are your own
-  figures and are not verified". Never remove hours to force a pass.
-- `exclusions` in `check_estimate`: if the server answers "exclusions must be an array", the list reached it as
-  text (an older server does not publish the field, and some clients then send text). Call again without
-  `exclusions` and report `C08_exclusions` as a tool limit, in those words: "the check could not read the exclusions
-  list". The exclusions still go into `client_quote`.
 - `qty_source.kind: "assumption"` always fails `C01`. For an assumed quantity use `derived` or `brief`, state the
   assumption in `ref`, and add the `ASSUMPTION` flag.
 - `questions` sent to `check_estimate` fail `C09`. Send `questions` only to `client_quote`.
+- US units are `ea`, `ft`, `sq ft`, `cu yd`, `lb`, `hr`, `job`, `day`. A gallon, bag, roll, box or roofing square is
+  not a unit: on path A write containers as `ea`; on path B keep the estimate's unit and explain the `:unit` hit.
+- `compute_estimate` and `client_quote` can return different ranges for the same lines. Name the tool with the range.
 - Seven trades have checklists. The tools do not know local prices, codes or permits.
 
 ## What to tell the user at the end
