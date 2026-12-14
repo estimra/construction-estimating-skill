@@ -88,15 +88,22 @@ arithmetic and the checks.
 
 ## How it was tested
 
-Three rounds, eight headless runs in Claude Code 2.1.337 (Sonnet model) against the production server on 2026-12-14,
+Four rounds, eleven headless runs in Claude Code 2.1.337 (Sonnet model) against the production server on 2026-12-14,
 with three prompts: a contractor's tile job, a homeowner checking a roofer's estimate, and a short "turn this into a
-quote" request. The skill was rewritten after each round.
+quote" request. The skill was rewritten after each of the first three rounds.
 
-In the third round the skill loaded as the first step in all three runs, the totals came from `compute_estimate`, the
-roofer's total was reproduced by the tool, and no quantity or price was added that the user had not given. Those runs
-also found two gaps in the server input (no field for the source of labour hours, exclusions missing from the check
-schema), so the check could not pass. Both were fixed on the server the same day, and the worked example above was
-re-run after the fix. Results of the runs after the fix are in the commit history of this file.
+The first three rounds found two gaps in the server input (no field for the source of labour hours, exclusions
+missing from the check schema), so the check could not pass. Both were fixed on the server the same day.
+
+Last round, after the fix, with the skill installed by `npx skills add` from this repository: the skill loaded as the
+first step in 3 of 3 runs, no tool call failed, the totals came from `compute_estimate`, and `check_estimate` passed
+for the tile job and the repaint quote. The roofer's total of $9,070 was reproduced by the tool, and that estimate
+failed the check on price evidence, which is the correct result for a pasted estimate with no sources. No price or
+quantity was invented and no price was judged high or low.
+
+What still slipped in that round: one sentence of trade advice nobody asked for ("cuts on 12x24 tile will need
+extra"), a roofing "square" rewritten as `ea` although the skill says to keep units as written, and two extra
+questions about payment terms and warranty that are not in the trade checklist. Read the answer before you send it.
 
 ## Limits
 
