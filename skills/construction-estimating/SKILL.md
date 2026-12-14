@@ -11,10 +11,13 @@ or check an estimate somebody else wrote. You do the thinking (scope, line items
 arithmetic and the rule checks through MCP tools.
 
 Three rules hold in every step:
-1. No arithmetic of your own. Totals, line amounts, hours totals, differences and per-unit figures come from tool
-   output, or you do not state them.
+1. No arithmetic of your own. Totals, line amounts, hours totals, differences, counts ("13 of 16 checks") and per-unit
+   figures come from tool output word for word, or you do not state them. Do not show a formula ("22 x $310") next
+   to a tool result, and do not explain a number with a reason the tool did not give.
 2. No invented numbers. A price, quantity, waste percentage or labour norm comes from the user, from a seller page you
-   opened, or it is left out and asked about. A trade habit ("10% waste is standard") is not a source.
+   opened, or it is left out and asked about. A trade habit ("10% waste is standard", "one bag is enough") is not a
+   source. An item with a price but no quantity stays out of the lines and becomes a question; say that the total
+   does not include it.
 3. Answer in the user's language. Keep tool field names and check ids as they are.
 
 ## Before you start
@@ -55,7 +58,9 @@ For other trades there is no checklist: say so and build the sections from the u
 ### 3. Quantities: every number has a source
 
 Write each line with `qty`, `unit` and a `qty_source` (`kind` + `ref`). Use the units the market accepts (call
-`list_units` when unsure; US: `sq ft`, `ft`, `ea`, `hr`, `job`; Poland: `m²`, `m`, `szt.`, `r-g`, `kpl.`).
+`list_units` when unsure; US: `ea`, `ft`, `sq ft`, `cu yd`, `lb`, `hr`, `job`, `day`; Poland: metric, e.g. `m²`,
+`m`, `szt.`, `r-g`, `kpl.`). A container is `ea` with its size in the item text ("Wall paint, 1 gal can",
+"Thinset, 50 lb bag"): `gal`, `bag`, `roll`, `box` are not accepted units.
 Waste: use the user's percentage (`qty_net`, `waste_pct`, total in `qty`). If they gave none, use the net quantity and
 ask whether to add waste. Quantities have at most 2 decimals. Fields and source kinds: `references/line-items.md`.
 
@@ -82,7 +87,10 @@ do not round, add, subtract or multiply them.
 
 ### 6. Rules: call `check_estimate`, then fix what it blocks
 
-Send the same input plus `exclusions` as a JSON array of short sentences. Then for each blocking issue:
+Send the same input plus `exclusions`: a real JSON array of strings, for example
+`"exclusions": ["Subfloor repair", "Baseboards"]`, never one string that contains a list. Use the user's exclusions
+only. Always try the call with `exclusions` and with `labour_hours_source` on every line that has hours; fall back
+only after the server refuses them (see limits). Then for each blocking issue:
 
 | Check | Meaning | What to do |
 |---|---|---|
@@ -90,7 +98,7 @@ Send the same input plus `exclusions` as a JSON array of short sentences. Then f
 | `C02_price_evidence` | a priced line has no evidence | add `price_source`, or `market_range_text` + `MARKET_ESTIMATE`, or `NO_PRICE` |
 | `C05_estimates_labelled` | labour hours have no recorded source | set `labour_hours_source`; see limits |
 | `C08_exclusions` | no exclusions | add `exclusions`; see limits |
-| `C13_integrity` | bad ids or units | drop your own `id`s; use units from `list_units` |
+| `C13_integrity` | bad ids or units | drop your own `id`s; on `:unit` call `list_units`, change the unit (containers are `ea`) and re-run |
 | `C10_totals_tie` | numbers could not be computed | check decimals and missing values |
 
 Re-run after fixes, at most three rounds. Report every blocking issue and every warning that is left, by id, in plain
@@ -100,11 +108,13 @@ the prices or quantities are right: say that to the user.
 
 ### 7. Client version: call `client_quote` after the check
 
-Add `project` (`name`, optional `client_name`, `site_address`), `scope`, `exclusions` and `questions`. The result has
+Add `project` (`name`, optional `client_name`, `site_address`), `scope`, `exclusions` and `questions` (every open
+question for the client goes in here, not only into your answer). The result has
 client unit prices with the markup folded in and no internal rates. If it comes back `withheld: true`, the listed
 terms leaked into client text (margin words, seller names, links): reword those fields and call again.
 Show the quote as a table with the server's totals and validity date. The client total can differ from the internal
-gross by a few cents because client unit prices are rounded; show both as returned and do not compute the difference.
+gross by a few cents; show both as returned and say nothing about the size of the difference. The quote may carry
+its own range; if you show a range, say which tool it came from.
 If blocking issues other than the known limits remain, label the quote "draft, not ready to send".
 
 ### 8. Full AI estimate: `start_estimate` only when asked
@@ -119,25 +129,29 @@ site and pays there. Never show `access_token` in the chat. `get_estimate` reads
 1. Call `trade_checklist` for the trade. List what the estimate does not mention, as questions for the contractor
    ("is underlayment in the price per square?"), not as defects.
 2. Call `compute_estimate` with the lines exactly as written: `qty`, `unit`, the stated unit price as
-   `material_unit_cost_minor`, no rates, no tax unless the estimate shows one. Compare the server's total with the
-   total on the estimate and report both. This is the arithmetic check; do not re-add the numbers yourself.
+   `material_unit_cost_minor`, no rates, no tax unless the estimate shows one. Report the server's total and the
+   total on the estimate side by side and say whether they match. This is the arithmetic check; do not re-add the
+   numbers or write the sum out yourself.
    Keep the units as written.
 3. Optionally call `check_estimate` with `mode: "home"` to list lines without a quantity source or price evidence.
    A `C13_integrity` hit ending in `:unit` only means the unit is not in Estimator's list (a roofing "square" is one
    such unit); it is not a mistake in the estimate.
 4. Do not judge whether a price is high or low: the tools hold no market prices. Say so, and suggest comparing two or
    three quotes for the same scope. If the user wants a priced reference, offer step 8.
+5. Keep to what the checklist and the tools returned. Do not add statements about codes, warranties or what "usually"
+   happens; phrase every gap as a question to the contractor. Report the check ids and the `C11` warning as in path A.
 
 ## Known limits of the free tools
 
-Checked on production 2026-12-14. A server update that removes the first two is in review; the skill works either way.
+Checked on production 2026-12-14. Try the full input first every time; these are fallbacks, not defaults.
 
-- Older server: `check_estimate` blocks every line that has labour hours with `C05_estimates_labelled` and refuses
-  `labour_hours_source` as an unknown field. If that happens, drop that field, keep the hours, and report C05 as a
-  tool limit: "labour hours are your own figures and are not verified". Never remove hours to force a pass.
-- Older server: `check_estimate` does not list `exclusions` in its schema, and some clients then send it as text
-  ("exclusions must be an array"). If that happens, call it without `exclusions` and report `C08_exclusions` as a tool
-  limit; the exclusions still go into `client_quote`.
+- `labour_hours_source`: if the server answers "unknown field", it is an older server. Remove that field, keep the
+  hours, and report the `C05_estimates_labelled` block on labour lines as a tool limit: "labour hours are your own
+  figures and are not verified". Never remove hours to force a pass. Say "the server refused the field", not "the tool
+  cannot record it", and only if you saw the refusal.
+- `exclusions` in `check_estimate`: if the server answers "exclusions must be an array" although you sent an array,
+  your client sent it as text because an older server does not list the field. Call again without `exclusions` and
+  report `C08_exclusions` as a tool limit; the exclusions still go into `client_quote`.
 - `qty_source.kind: "assumption"` always fails `C01`. For an assumed quantity use `derived` or `brief`, state the
   assumption in `ref`, and add the `ASSUMPTION` flag.
 - `questions` sent to `check_estimate` fail `C09`. Send `questions` only to `client_quote`.
