@@ -89,7 +89,7 @@ arithmetic and the checks.
 
 ## How it was tested
 
-Three rounds, nine headless runs in Claude Code 2.1.337 (Sonnet model) against the production server on 2026-12-14,
+Three rounds, eight headless runs in Claude Code 2.1.337 (Sonnet model) against the production server on 2026-12-14,
 with three prompts: a contractor's tile job, a homeowner checking a roofer's estimate, and a short "turn this into a
 quote" request. The skill was rewritten after each of the first two rounds.
 
